@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Sign In — MyWebStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <nav class="nav"><div class="nav__inner"><a href="/" class="nav__logo">🍎</a><div class="nav__links"><a href="/pages/store.html">Store</a><a href="/pages/support.html">Support</a></div><div class="nav__actions"><a href="/pages/cart.html">🛒</a></div></div></nav>
+
+  <div class="auth-page">
+    <div class="auth-card">
+      <h1 class="auth-card__title">Sign In</h1>
+      <p class="auth-card__subtitle">Welcome back to MyWebStore</p>
+      <form id="signin-form">
+        <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="email" placeholder="your@email.com" required></div>
+        <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="password" placeholder="Your password" required></div>
+        <div id="error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn--primary btn--large btn--full mt-md">Sign In</button>
+      </form>
+      <div class="auth-divider"><span>or</span></div>
+      <p class="auth-card__footer">Don't have an account? <a href="/pages/signup.html">Create one ›</a></p>
+      <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--color-text-tertiary)">Demo: admin@mywebstore.com / admin123</p>
+    </div>
+  </div>
+
+  <footer class="footer"><div class="footer__inner"><p style="text-align:center">Copyright &copy; 2024 MyWebStore.</p></div></footer>
+  <script>
+    document.getElementById('signin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      try {
+        const res = await fetch('/api/auth/login', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ email: document.getElementById('email').value, password: document.getElementById('password').value }) });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error);
+        localStorage.setItem('token', data.token);
+        alert('Signed in!');
+        location.href = '/';
+      } catch (err) {
+        document.getElementById('error').textContent = err.message;
+        document.getElementById('error').classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

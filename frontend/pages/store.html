@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Store — MyWebStore</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav__inner">
+      <a href="/" class="nav__logo">🍎</a>
+      <div class="nav__links">
+        <a href="/pages/store.html">Store</a>
+        <a href="/pages/mac.html">Mac</a>
+        <a href="/pages/ipad.html">iPad</a>
+        <a href="/pages/iphone.html">iPhone</a>
+        <a href="/pages/watch.html">Watch</a>
+        <a href="/pages/airpods.html">AirPods</a>
+        <a href="/pages/accessories.html">Accessories</a>
+        <a href="/pages/support.html">Support</a>
+      </div>
+      <div class="nav__actions">
+        <a href="/pages/cart.html">🛒</a>
+        <a href="/pages/signin.html">👤</a>
+      </div>
+    </div>
+  </nav>
+
+  <div class="store-header">
+    <p>Get free delivery on orders over ¥5000. <a href="#">Learn more ›</a></p>
+  </div>
+
+  <div class="store-layout">
+    <h1 style="font-size:48px;font-weight:700;margin-bottom:8px">Store.</h1>
+    <p style="color:var(--color-text-secondary);margin-bottom:32px">The best way to buy the products you love.</p>
+
+    <div class="promo-grid" style="margin-bottom:48px">
+      <div class="promo-card promo-card--dark" onclick="location.href='/pages/iphone.html'">
+        <h2 class="promo-card__title">iPhone</h2>
+        <p class="promo-card__subtitle">From ¥5999</p>
+        <div style="font-size:120px;opacity:0.2">📱</div>
+      </div>
+      <div class="promo-card promo-card--light" onclick="location.href='/pages/mac.html'">
+        <h2 class="promo-card__title">Mac</h2>
+        <p class="promo-card__subtitle">From ¥10499</p>
+        <div style="font-size:120px;opacity:0.2">💻</div>
+      </div>
+    </div>
+
+    <h2 style="font-size:32px;margin-bottom:24px">All Products</h2>
+    <div class="product-grid" id="store-products">
+      <p>Loading products via API...</p>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p style="text-align:center">Copyright &copy; 2024 MyWebStore. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function loadStore() {
+      try {
+        const res = await fetch('/api/products?limit=20');
+        const data = await res.json();
+        const grid = document.getElementById('store-products');
+        if (data?.products?.length) {
+          grid.innerHTML = data.products.map(p => `
+            <div class="product-card" onclick="location.href='/pages/product.html?slug=${p.slug}'">
+              <div class="product-card__image">
+                <div class="product-card__image--placeholder">📱</div>
+              </div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">${p.name}</h3>
+                <p class="product-card__description">${p.description || ''}</p>
+                <span class="product-card__price">¥${Number(p.price).toLocaleString()}</span>
+                ${p.comparePrice ? `<span class="product-card__compare-price">¥${Number(p.comparePrice).toLocaleString()}</span>` : ''}
+              </div>
+            </div>
+          `).join('');
+        }
+      } catch(e) { console.error(e); }
+    }
+    loadStore();
+  </script>
+</body>
+</html>

@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Shopping Cart — MyWebStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <nav class="nav"><div class="nav__inner"><a href="/" class="nav__logo">🍎</a><div class="nav__links"><a href="/pages/store.html">Store</a><a href="/pages/mac.html">Mac</a><a href="/pages/ipad.html">iPad</a><a href="/pages/iphone.html">iPhone</a><a href="/pages/watch.html">Watch</a><a href="/pages/airpods.html">AirPods</a><a href="/pages/accessories.html">Accessories</a><a href="/pages/support.html">Support</a></div><div class="nav__actions"><a href="/pages/cart.html">🛒</a><a href="/pages/signin.html">👤</a></div></div></nav>
+
+  <div class="cart-page"><h1>Shopping Cart</h1><div id="cart-content"><div class="cart-empty"><div class="cart-empty__icon">🛒</div><h2>Your cart is empty</h2><p style="color:var(--color-text-secondary);margin-bottom:24px">Looks like you haven't added anything yet.</p><a href="/pages/store.html" class="btn btn--primary btn--large">Start Shopping</a></div></div></div>
+
+  <footer class="footer"><div class="footer__inner"><p style="text-align:center">Copyright &copy; 2024 MyWebStore.</p></div></footer>
+
+  <script>
+    async function loadCart() {
+      try {
+        const token = localStorage.getItem('token');
+        const headers = token ? { 'Authorization': `Bearer ${token}` } : {};
+        const res = await fetch('/api/cart', { headers });
+        const data = await res.json();
+        if (!data?.items?.length) return;
+
+        const content = document.getElementById('cart-content');
+        const itemsHtml = data.items.map(item => `
+          <div class="cart-item">
+            <div class="cart-item__image">📱</div>
+            <div>
+              <a href="/pages/product.html?slug=${item.slug}" class="cart-item__name">${item.name}</a>
+              ${item.selectedColor ? `<span class="cart-item__variant">${item.selectedColor}</span> ` : ''}
+              ${item.selectedStorage ? `<span class="cart-item__variant">${item.selectedStorage}</span>` : ''}
+              <br><button onclick="removeItem(${item.id})" style="color:var(--color-error);font-size:14px;margin-top:8px;background:none;border:none;cursor:pointer">Remove</button>
+            </div>
+            <div class="cart-item__quantity">
+              <button onclick="updateQty(${item.id},${item.quantity-1})">−</button>
+              <span>${item.quantity}</span>
+              <button onclick="updateQty(${item.id},${item.quantity+1})">+</button>
+            </div>
+            <div class="cart-item__price">¥${(item.price * item.quantity).toLocaleString()}</div>
+          </div>
+        `).join('');
+
+        content.innerHTML = `
+          ${itemsHtml}
+          <div class="cart-summary">
+            <div class="cart-summary__row"><span>Subtotal</span><span>¥${data.total.toLocaleString()}</span></div>
+            <div class="cart-summary__row"><span>Shipping</span><span>${data.total>=5000?'Free':'¥199'}</span></div>
+            <div class="cart-summary__total"><span>Total</span><span>¥${data.total.toLocaleString()}</span></div>
+            <button class="btn btn--primary btn--large btn--full mt-lg" onclick="checkout()">Checkout</button>
+          </div>
+        `;
+      } catch(e) { console.error(e); }
+    }
+
+    async function updateQty(id, qty) {
+      if (qty < 1) { removeItem(id); return; }
+      await fetch(`/api/cart/${id}`, { method: 'PUT', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ quantity: qty }) });
+      loadCart();
+    }
+
+    async function removeItem(id) {
+      await fetch(`/api/cart/${id}`, { method: 'DELETE' });
+      loadCart();
+    }
+
+    function checkout() {
+      const token = localStorage.getItem('token');
+      if (!token) { alert('Please sign in to checkout'); location.href = '/pages/signin.html'; return; }
+      fetch('/api/orders', { method: 'POST', headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${token}` }, body: JSON.stringify({ paymentMethod: 'credit_card' }) })
+        .then(r => r.json()).then(data => { alert(`Order ${data.order.orderNumber} placed!`); location.href = '/pages/store.html'; })
+        .catch(() => alert('Checkout failed'));
+    }
+
+    loadCart();
+  </script>
+</body>
+</html>

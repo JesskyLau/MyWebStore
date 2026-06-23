@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="MyWebStore — Your premium technology store. Discover the latest iPhone, Mac, iPad, Apple Watch, and more.">
+  <title>MyWebStore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>">
+</head>
+<body>
+
+  <!-- ====== Navigation ====== -->
+  <nav class="nav">
+    <div class="nav__inner">
+      <a href="/" class="nav__logo" onclick="event.preventDefault();navigate('/')" title="MyWebStore Home">🍎</a>
+
+      <div class="nav__links" id="nav-links">
+        <a href="/store" onclick="event.preventDefault();navigate('/store')">Store</a>
+        <a href="/mac" onclick="event.preventDefault();navigate('/mac')">Mac</a>
+        <a href="/ipad" onclick="event.preventDefault();navigate('/ipad')">iPad</a>
+        <a href="/iphone" onclick="event.preventDefault();navigate('/iphone')">iPhone</a>
+        <a href="/watch" onclick="event.preventDefault();navigate('/watch')">Watch</a>
+        <a href="/vision" onclick="event.preventDefault();navigate('/vision')">Vision</a>
+        <a href="/airpods" onclick="event.preventDefault();navigate('/airpods')">AirPods</a>
+        <a href="/tv-home" onclick="event.preventDefault();navigate('/tv-home')">TV &amp; Home</a>
+        <a href="/entertainment" onclick="event.preventDefault();navigate('/entertainment')">Entertainment</a>
+        <a href="/accessories" onclick="event.preventDefault();navigate('/accessories')">Accessories</a>
+        <a href="/support" onclick="event.preventDefault();navigate('/support')">Support</a>
+      </div>
+
+      <div class="nav__actions">
+        <button onclick="navigate('/search')" title="Search" aria-label="Search">🔍</button>
+
+        <!-- Cart -->
+        <a href="/cart" style="position:relative" onclick="event.preventDefault();navigate('/cart')" title="Cart" aria-label="Shopping Cart">
+          🛒<span class="nav__cart-count" style="display:none">0</span>
+        </a>
+
+        <!-- Auth: not logged in -->
+        <span id="nav-auth-links">
+          <a href="/signin" onclick="event.preventDefault();navigate('/signin')" title="Sign In">👤</a>
+        </span>
+
+        <!-- Auth: logged in -->
+        <span id="nav-user-menu" class="hidden" style="display:flex;align-items:center;gap:8px">
+          <span id="user-name" style="font-size:14px;font-weight:500"></span>
+          <button onclick="AppState.logout()" title="Sign Out" style="font-size:14px;color:var(--color-text-secondary)">Sign Out</button>
+        </span>
+
+        <!-- Mobile menu toggle -->
+        <button class="nav__mobile-toggle" onclick="toggleMobileMenu()" aria-label="Menu">☰</button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- ====== Mobile Menu ====== -->
+  <div id="mobile-menu" class="hidden" style="position:fixed;top:var(--nav-height);left:0;right:0;bottom:0;background:var(--color-bg);z-index:99;padding:24px;overflow-y:auto">
+    <a href="/store" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/store');toggleMobileMenu()">Store</a>
+    <a href="/mac" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/mac');toggleMobileMenu()">Mac</a>
+    <a href="/ipad" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/ipad');toggleMobileMenu()">iPad</a>
+    <a href="/iphone" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/iphone');toggleMobileMenu()">iPhone</a>
+    <a href="/watch" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/watch');toggleMobileMenu()">Watch</a>
+    <a href="/vision" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/vision');toggleMobileMenu()">Vision</a>
+    <a href="/airpods" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/airpods');toggleMobileMenu()">AirPods</a>
+    <a href="/tv-home" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/tv-home');toggleMobileMenu()">TV &amp; Home</a>
+    <a href="/entertainment" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/entertainment');toggleMobileMenu()">Entertainment</a>
+    <a href="/accessories" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/accessories');toggleMobileMenu()">Accessories</a>
+    <a href="/support" style="display:block;padding:12px 0;font-size:18px;border-bottom:1px solid var(--color-border-light)" onclick="event.preventDefault();navigate('/support');toggleMobileMenu()">Support</a>
+  </div>
+
+  <!-- ====== Main Content Area ====== -->
+  <main id="main-content">
+
+    <!-- HOME PAGE -->
+    <div data-page="home" id="page-home" class="hidden">
+      <div id="content-home"></div>
+    </div>
+
+    <!-- STORE PAGE -->
+    <div data-page="store" id="page-store" class="hidden">
+      <div id="content-store"></div>
+    </div>
+
+    <!-- CATEGORY PAGE -->
+    <div data-page="category" id="page-category" class="hidden">
+      <div id="content-category"></div>
+    </div>
+
+    <!-- PRODUCT DETAIL PAGE -->
+    <div data-page="product" id="page-product" class="hidden">
+      <div id="content-product"></div>
+    </div>
+
+    <!-- CART PAGE -->
+    <div data-page="cart" id="page-cart" class="hidden">
+      <div id="content-cart"></div>
+    </div>
+
+    <!-- SIGN IN PAGE -->
+    <div data-page="signin" id="page-signin" class="hidden">
+      <div id="content-signin"></div>
+    </div>
+
+    <!-- SIGN UP PAGE -->
+    <div data-page="signup" id="page-signup" class="hidden">
+      <div id="content-signup"></div>
+    </div>
+
+    <!-- SUPPORT PAGE -->
+    <div data-page="support" id="page-support" class="hidden">
+      <div id="content-support"></div>
+    </div>
+
+    <!-- ENTERTAINMENT PAGE -->
+    <div data-page="entertainment" id="page-entertainment" class="hidden">
+      <div id="content-entertainment"></div>
+    </div>
+  </main>
+
+  <!-- ====== Footer ====== -->
+  <footer class="footer">
+    <div class="footer__inner">
+      <div class="footer__columns">
+        <div class="footer__col">
+          <p class="footer__col-title">Shop and Learn</p>
+          <a href="/store" onclick="event.preventDefault();navigate('/store')">Store</a>
+          <a href="/mac" onclick="event.preventDefault();navigate('/mac')">Mac</a>
+          <a href="/ipad" onclick="event.preventDefault();navigate('/ipad')">iPad</a>
+          <a href="/iphone" onclick="event.preventDefault();navigate('/iphone')">iPhone</a>
+          <a href="/watch" onclick="event.preventDefault();navigate('/watch')">Watch</a>
+          <a href="/vision" onclick="event.preventDefault();navigate('/vision')">Vision</a>
+          <a href="/airpods" onclick="event.preventDefault();navigate('/airpods')">AirPods</a>
+          <a href="/tv-home" onclick="event.preventDefault();navigate('/tv-home')">TV &amp; Home</a>
+          <a href="/accessories" onclick="event.preventDefault();navigate('/accessories')">Accessories</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-title">Account</p>
+          <a href="/signin" onclick="event.preventDefault();navigate('/signin')">Manage Your Account</a>
+          <a href="/store" onclick="event.preventDefault();navigate('/store')">Order Status</a>
+          <a href="/support" onclick="event.preventDefault();navigate('/support')">Support</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-title">About</p>
+          <a href="#">Newsroom</a>
+          <a href="#">Investors</a>
+          <a href="#">Careers</a>
+          <a href="#">Ethics &amp; Compliance</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-title">Support</p>
+          <a href="/support" onclick="event.preventDefault();navigate('/support')">Contact Us</a>
+          <a href="#">Online Help</a>
+          <a href="#">Warranty</a>
+          <a href="#">Repair</a>
+        </div>
+        <div class="footer__col">
+          <p class="footer__col-title">Stay Connected</p>
+          <form onsubmit="subscribeNewsletter(event)" style="display:flex;gap:8px;margin-top:8px">
+            <input type="email" id="subscribe-email" class="form-input" placeholder="Your email" style="flex:1;padding:8px 12px;font-size:13px" required>
+            <button type="submit" class="btn btn--primary btn--small">Subscribe</button>
+          </form>
+        </div>
+      </div>
+      <div class="footer__bottom">
+        <span>Copyright &copy; 2024 MyWebStore. All rights reserved.</span>
+        <span>
+          <a href="#" style="margin-right:12px">Privacy Policy</a>
+          <a href="#">Terms of Use</a>
+        </span>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ====== Scripts ====== -->
+  <script src="/js/app.js"></script>
+  <script>
+    // Mobile menu toggle
+    function toggleMobileMenu() {
+      const menu = document.getElementById('mobile-menu');
+      menu.classList.toggle('hidden');
+    }
+
+    // Newsletter subscribe
+    async function subscribeNewsletter(e) {
+      e.preventDefault();
+      const email = document.getElementById('subscribe-email').value;
+      try {
+        const res = await fetch('/api/settings/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ email })
+        });
+        const data = await res.json();
+        showToast(data.message || 'Subscribed!', 'success');
+        document.getElementById('subscribe-email').value = '';
+      } catch (err) {
+        showToast('Subscription failed', 'error');
+      }
+    }
+  </script>
+</body>
+</html>

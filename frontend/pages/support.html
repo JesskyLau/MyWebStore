@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Support — MyWebStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <nav class="nav"><div class="nav__inner"><a href="/" class="nav__logo">🍎</a><div class="nav__links"><a href="/pages/store.html">Store</a><a href="/pages/mac.html">Mac</a><a href="/pages/ipad.html">iPad</a><a href="/pages/iphone.html">iPhone</a><a href="/pages/watch.html">Watch</a><a href="/pages/airpods.html">AirPods</a><a href="/pages/accessories.html">Accessories</a><a href="/pages/support.html">Support</a></div><div class="nav__actions"><a href="/pages/cart.html">🛒</a><a href="/pages/signin.html">👤</a></div></div></nav>
+
+  <div class="support-hero"><h1>Support</h1><div class="support-search"><input type="text" placeholder="Search support articles..."></div></div>
+
+  <div class="support-grid">
+    <div class="support-card" onclick="document.getElementById('contact-form').classList.remove('hidden')"><div class="support-card__icon">💬</div><h3>Contact Us</h3><p>Get help from our support team via chat, phone, or email.</p></div>
+    <div class="support-card"><div class="support-card__icon">📦</div><h3>Order Status</h3><p>Track your order, make a return, or check delivery status.</p></div>
+    <div class="support-card"><div class="support-card__icon">📖</div><h3>Guides & Manuals</h3><p>Browse product manuals, setup guides, and technical specs.</p></div>
+    <div class="support-card"><div class="support-card__icon">🔧</div><h3>Repair</h3><p>Schedule a repair at a service center or send your device in.</p></div>
+    <div class="support-card"><div class="support-card__icon">🔒</div><h3>Privacy & Security</h3><p>Learn about our commitment to protecting your data.</p></div>
+    <div class="support-card"><div class="support-card__icon">❓</div><h3>FAQs</h3><p>Find answers to the most commonly asked questions.</p></div>
+  </div>
+
+  <div id="contact-form" class="hidden" style="max-width:600px;margin:0 auto;padding:32px">
+    <h2 style="font-size:28px;margin-bottom:24px">Send us a message</h2>
+    <form id="support-form">
+      <div class="form-group"><input class="form-input" id="sup-name" placeholder="Your name" required></div>
+      <div class="form-group"><input type="email" class="form-input" id="sup-email" placeholder="Your email" required></div>
+      <div class="form-group"><input class="form-input" id="sup-subject" placeholder="Subject" required></div>
+      <div class="form-group"><textarea class="form-input" id="sup-msg" placeholder="Describe your issue..." required></textarea></div>
+      <button type="submit" class="btn btn--primary btn--large btn--full">Submit</button>
+    </form>
+    <p id="sup-result" class="hidden mt-md" style="color:var(--color-success);text-align:center"></p>
+  </div>
+
+  <footer class="footer"><div class="footer__inner"><p style="text-align:center">Copyright &copy; 2024 MyWebStore.</p></div></footer>
+  <script>
+    document.getElementById('support-form').addEventListener('submit',async(e)=>{e.preventDefault();try{await fetch('/api/support',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({name:document.getElementById('sup-name').value,email:document.getElementById('sup-email').value,subject:document.getElementById('sup-subject').value,message:document.getElementById('sup-msg').value})});document.getElementById('sup-result').textContent='Message sent! We will get back to you soon.';document.getElementById('sup-result').classList.remove('hidden');document.getElementById('support-form').reset();}catch(err){alert('Failed to send. Please try again.')}});
+  </script>
+</body>
+</html>

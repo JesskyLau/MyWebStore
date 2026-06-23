@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>iPhone — MyWebStore</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <nav class="nav">
+    <div class="nav__inner">
+      <a href="/" class="nav__logo">🍎</a>
+      <div class="nav__links">
+        <a href="/pages/store.html">Store</a>
+        <a href="/pages/mac.html">Mac</a>
+        <a href="/pages/ipad.html">iPad</a>
+        <a href="/pages/iphone.html">iPhone</a>
+        <a href="/pages/watch.html">Watch</a>
+        <a href="/pages/airpods.html">AirPods</a>
+        <a href="/pages/accessories.html">Accessories</a>
+        <a href="/pages/support.html">Support</a>
+      </div>
+      <div class="nav__actions">
+        <a href="/pages/cart.html">🛒</a>
+        <a href="/pages/signin.html">👤</a>
+      </div>
+    </div>
+  </nav>
+
+  <section class="hero hero--dark">
+    <h1 class="hero__title">iPhone</h1>
+    <p class="hero__subtitle">Designed to be loved.</p>
+    <div style="font-size:200px;opacity:0.15;">📱</div>
+  </section>
+
+  <div class="promo-grid" style="margin:24px auto">
+    <div class="promo-card promo-card--dark" onclick="location.href='/pages/product.html?slug=iphone-16-pro'">
+      <h2 class="promo-card__title">iPhone 16 Pro</h2>
+      <p class="promo-card__subtitle">Forged in titanium. From ¥7999</p>
+      <div style="font-size:100px;opacity:0.2;">📱</div>
+    </div>
+    <div class="promo-card promo-card--light" onclick="location.href='/pages/product.html?slug=iphone-16'">
+      <h2 class="promo-card__title">iPhone 16</h2>
+      <p class="promo-card__subtitle">A total powerhouse. From ¥5999</p>
+      <div style="font-size:100px;opacity:0.2;">📱</div>
+    </div>
+  </div>
+
+  <section class="section section--wide">
+    <h2 style="font-size:32px;margin-bottom:24px">Which iPhone is right for you?</h2>
+    <div class="product-grid" id="iphone-products"><p>Loading products...</p></div>
+  </section>
+
+  <footer class="footer">
+    <div class="footer__inner">
+      <p style="text-align:center">Copyright &copy; 2024 MyWebStore. All rights reserved.</p>
+    </div>
+  </footer>
+
+  <script>
+    async function load() {
+      try {
+        const res = await fetch('/api/products?category=iphone&limit=8');
+        const data = await res.json();
+        const grid = document.getElementById('iphone-products');
+        if (data?.products?.length) {
+          grid.innerHTML = data.products.map(p => `
+            <div class="product-card" onclick="location.href='/pages/product.html?slug=${p.slug}'">
+              <div class="product-card__image"><div class="product-card__image--placeholder">📱</div></div>
+              <div class="product-card__body">
+                <h3 class="product-card__name">${p.name}</h3>
+                <p class="product-card__description">${p.description||''}</p>
+                <span class="product-card__price">¥${Number(p.price).toLocaleString()}</span>
+              </div>
+            </div>`).join('');
+        }
+      } catch(e) {}
+    }
+    load();
+  </script>
+</body>
+</html>
