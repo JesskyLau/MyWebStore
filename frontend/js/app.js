@@ -17,9 +17,9 @@ const AppState = {
   wishlist: [],
   currentPage: null,
 
-  init() {
+  async init() {
     if (this.token) {
-      this.fetchUser();
+      await this.fetchUser().catch(() => {});
     }
     this.updateCartCount();
   },
@@ -29,12 +29,14 @@ const AppState = {
     this.updateNav();
   },
 
-  logout() {
+  async logout() {
     this.user = null;
     this.token = null;
     localStorage.removeItem('token');
-    fetch(`${CONFIG.API_BASE}/auth/logout`, { method: 'POST' });
+    try { await fetch(`${CONFIG.API_BASE}/auth/logout`, { method: 'POST' }); } catch {}
     this.updateNav();
+    // Reset chat widget
+    if (window.chatWidget) window.chatWidget.reset();
     navigate('/');
   },
 
@@ -57,13 +59,15 @@ const AppState = {
     if (!authLinks || !userMenu) return;
 
     if (this.user) {
-      authLinks.classList.add('hidden');
-      userMenu.classList.remove('hidden');
+      // Logged in: show user menu, hide auth links
+      authLinks.style.display = 'none';
+      userMenu.style.display = 'flex';
       const userName = document.getElementById('user-name');
       if (userName) userName.textContent = this.user.firstName || this.user.email;
     } else {
-      authLinks.classList.remove('hidden');
-      userMenu.classList.add('hidden');
+      // Logged out: show auth links, hide user menu
+      authLinks.style.display = '';
+      userMenu.style.display = 'none';
     }
   },
 
@@ -206,15 +210,17 @@ function routePage() {
 }
 
 // ========== Components ==========
-function createHero(eyebrow, title, subtitle, price, actions, imageHtml, dark = false) {
+function createHero(eyebrow, title, subtitle, price, actions, imageHtml, dark = false, withParticles = false) {
+  const particlesHtml = withParticles ? `<div class="hero__particles"><canvas id="hero-canvas"></canvas></div>` : '';
   return `
-    <section class="hero ${dark ? 'hero--dark' : ''}">
+    <section class="hero ${dark ? 'hero--dark' : 'hero--light'}">
+      ${particlesHtml}
       ${eyebrow ? `<p class="hero__eyebrow">${eyebrow}</p>` : ''}
       <h1 class="hero__title">${title}</h1>
       ${subtitle ? `<p class="hero__subtitle">${subtitle}</p>` : ''}
       ${price ? `<p class="hero__price">${price}</p>` : ''}
       ${actions ? `<div class="hero__actions">${actions}</div>` : ''}
-      ${imageHtml ? `<div class="hero__image">${imageHtml}</div>` : ''}
+      ${imageHtml ? `<div class="hero__image reveal">${imageHtml}</div>` : ''}
     </section>
   `;
 }
@@ -279,11 +285,12 @@ async function renderHome() {
       'From ¥7999',
       `<a href="/product/iphone-16-pro" class="btn btn--primary btn--large" onclick="event.preventDefault();navigate('/product/iphone-16-pro')">Learn more</a>
        <a href="/store" class="btn btn--outline btn--large" onclick="event.preventDefault();navigate('/store')">Shop</a>`,
-      `<div style="font-size:200px;line-height:1;opacity:0.15;">📱</div>`,
-      true
+      `<div style="font-size:200px;line-height:1;opacity:0.1;">📱</div>`,
+      false,   // light background, not dark
+      true     // with particle canvas
     )}
 
-    <div class="promo-grid">
+    <div class="promo-grid reveal">
       <div class="promo-card promo-card--dark" onclick="navigate('/product/macbook-air-15-m3')">
         <h2 class="promo-card__title">MacBook Air</h2>
         <p class="promo-card__subtitle">Lean. Mean. M3 machine.</p>
@@ -296,9 +303,9 @@ async function renderHome() {
       </div>
     </div>
 
-    <section class="section section--wide" style="padding-bottom:0">
+    <section class="section section--wide reveal" style="padding-bottom:0">
       <div class="section__header">
-        <h2 class="section__title">Shop by Category</h2>
+        <h2 class="section__title reveal">Shop by Category</h2>
       </div>
       <div class="category-grid">
         ${categoryTiles}
@@ -306,7 +313,7 @@ async function renderHome() {
     </section>
 
     <section class="section section--wide">
-      <div class="section__header">
+      <div class="section__header reveal">
         <h2 class="section__title">Latest Products</h2>
       </div>
       <div class="product-grid">
@@ -314,7 +321,7 @@ async function renderHome() {
       </div>
     </section>
 
-    <div class="promo-grid">
+    <div class="promo-grid reveal">
       <div class="promo-card promo-card--dark" onclick="navigate('/product/apple-watch-series-10')">
         <h2 class="promo-card__title">Apple Watch</h2>
         <p class="promo-card__subtitle">Series 10. Thinnovation.</p>
@@ -327,6 +334,21 @@ async function renderHome() {
       </div>
     </div>
   `;
+
+  // Initialize particle canvas for hero
+  setTimeout(() => {
+    if (document.getElementById('hero-canvas')) {
+      new ParticleNetwork('hero-canvas', {
+        particleCount: 70,
+        particleColor: 'rgba(0, 113, 227, 0.5)',
+        lineColor: 'rgba(0, 113, 227, 0.08)',
+        particleSize: 2,
+        speed: 0.3,
+        connectDistance: 160,
+      });
+    }
+    initScrollReveal();
+  }, 100);
 }
 
 // ========== Page: Store ==========
@@ -397,15 +419,23 @@ async function renderCategory(slug) {
     const catName = slug.charAt(0).toUpperCase() + slug.slice(1).replace('-', ' & ');
 
     content.innerHTML = `
-      <section class="hero hero--dark">
+      <section class="hero hero--light">
+        <div class="hero__particles"><canvas id="hero-canvas"></canvas></div>
         <h1 class="hero__title">${catName}</h1>
+        <p class="hero__subtitle">Explore the latest ${catName} lineup.</p>
       </section>
-      <div class="section section--wide">
+      <div class="section section--wide reveal">
         <div class="product-grid">
           ${data?.products?.length ? data.products.map(p => createProductCard(p)).join('') : '<p class="text-center text-secondary">No products found in this category.</p>'}
         </div>
       </div>
     `;
+    // Init particles
+    setTimeout(() => {
+      if (document.getElementById('hero-canvas')) {
+        new ParticleNetwork('hero-canvas', { particleCount: 60, particleColor: 'rgba(0, 113, 227, 0.5)', lineColor: 'rgba(0, 113, 227, 0.06)', particleSize: 2, speed: 0.3, connectDistance: 150 });
+      }
+    }, 100);
   } catch (e) {
     content.innerHTML = '<div class="section"><p>Unable to load category.</p></div>';
   }
@@ -654,7 +684,7 @@ function renderSignIn() {
         </form>
         <div class="auth-divider"><span>or</span></div>
         <p class="auth-card__footer">
-          Don't have an account? <a href="/signup" onclick="event.preventDefault();navigate('/signup')">Create one ›</a>
+          Don't have an account? <a href="/signup" onclick="event.preventDefault();navigate('/signup')" style="font-weight:600;font-size:16px">Create an account ›</a>
         </p>
         <p style="text-align:center;margin-top:16px;font-size:12px;color:var(--color-text-tertiary)">
           Demo: admin@mywebstore.com / admin123
@@ -676,6 +706,7 @@ async function handleSignIn(e) {
     AppState.setUser(data.user);
     localStorage.setItem('token', data.token);
     await AppState.updateCartCount();
+    if (window.chatWidget) window.chatWidget.reset();
     showToast('Signed in successfully!', 'success');
     navigate('/');
   } catch (err) {
@@ -689,17 +720,23 @@ function renderSignUp() {
   page.classList.remove('hidden');
   document.getElementById('content-signup').innerHTML = `
     <div class="auth-page">
-      <div class="auth-card">
+      <div class="auth-card" style="max-width:500px">
         <h1 class="auth-card__title">Create Account</h1>
         <p class="auth-card__subtitle">Join ${CONFIG.SITE_NAME} today</p>
         <form onsubmit="handleSignUp(event)">
-          <div class="form-group">
-            <label class="form-label">First Name</label>
-            <input type="text" class="form-input" id="signup-first" placeholder="John" required>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+            <div class="form-group">
+              <label class="form-label">First Name</label>
+              <input type="text" class="form-input" id="signup-first" placeholder="John" required>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name</label>
+              <input type="text" class="form-input" id="signup-last" placeholder="Doe" required>
+            </div>
           </div>
           <div class="form-group">
-            <label class="form-label">Last Name</label>
-            <input type="text" class="form-input" id="signup-last" placeholder="Doe" required>
+            <label class="form-label">Phone Number</label>
+            <input type="tel" class="form-input" id="signup-phone" placeholder="+86 138-0000-0000" required>
           </div>
           <div class="form-group">
             <label class="form-label">Email</label>
@@ -709,38 +746,83 @@ function renderSignUp() {
             <label class="form-label">Password</label>
             <input type="password" class="form-input" id="signup-password" placeholder="Min 6 characters" minlength="6" required>
           </div>
+          <!-- CAPTCHA -->
+          <div class="form-group">
+            <label class="form-label">Verification Code</label>
+            <div style="display:flex;gap:12px;align-items:stretch">
+              <div id="captcha-container" style="flex-shrink:0;border-radius:8px;border:1px solid var(--color-border);overflow:hidden;cursor:pointer;height:50px" onclick="refreshCaptcha()" title="Click to refresh">
+                <span style="display:flex;align-items:center;justify-content:center;height:100%;padding:0 12px;color:var(--color-text-tertiary);font-size:12px">Loading...</span>
+              </div>
+              <button type="button" onclick="refreshCaptcha()" class="btn btn--ghost btn--small" style="white-space:nowrap;flex-shrink:0">Refresh ↻</button>
+            </div>
+            <input type="text" class="form-input mt-sm" id="signup-captcha" placeholder="Enter the 4-character code" maxlength="4" style="text-transform:uppercase;letter-spacing:6px;font-size:20px;text-align:center;font-weight:700" required autocomplete="off">
+          </div>
           <div id="signup-error" class="form-error hidden"></div>
           <button type="submit" class="btn btn--primary btn--large btn--full mt-md">Create Account</button>
         </form>
         <div class="auth-divider"><span>or</span></div>
         <p class="auth-card__footer">
-          Already have an account? <a href="/signin" onclick="event.preventDefault();navigate('/signin')">Sign in ›</a>
+          Already have an account? <a href="/signin" onclick="event.preventDefault();navigate('/signin')" style="font-weight:600">Sign in ›</a>
         </p>
       </div>
     </div>
   `;
+  // Auto-load CAPTCHA after render
+  setTimeout(() => refreshCaptcha(), 50);
+}
+
+async function refreshCaptcha() {
+  const container = document.getElementById('captcha-container');
+  if (!container) return;
+  container.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;height:100%;padding:0 12px;color:var(--color-text-tertiary);font-size:12px">Loading...</span>';
+  try {
+    const res = await fetch('/api/auth/captcha?' + Date.now());
+    const svgText = await res.text();
+    container.innerHTML = svgText;
+    // Make the SVG fill the container
+    const svg = container.querySelector('svg');
+    if (svg) {
+      svg.setAttribute('width', '100%');
+      svg.setAttribute('height', '100%');
+      svg.style.display = 'block';
+    }
+  } catch (e) {
+    container.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;height:100%;padding:0 8px;color:var(--color-error);font-size:11px">Failed to load</span>';
+  }
 }
 
 async function handleSignUp(e) {
   e.preventDefault();
+  const errorEl = document.getElementById('signup-error');
+  errorEl.classList.add('hidden');
+
+  const captcha = document.getElementById('signup-captcha').value.trim();
+  if (!captcha) {
+    errorEl.textContent = 'Please enter the verification code';
+    errorEl.classList.remove('hidden');
+    return;
+  }
+
   const data = {
     firstName: document.getElementById('signup-first').value,
     lastName: document.getElementById('signup-last').value,
+    phone: document.getElementById('signup-phone').value,
     email: document.getElementById('signup-email').value,
     password: document.getElementById('signup-password').value,
+    captcha: captcha,
   };
-  const errorEl = document.getElementById('signup-error');
 
   try {
     const result = await apiPost('/auth/register', data);
     AppState.token = result.token;
     AppState.setUser(result.user);
     localStorage.setItem('token', result.token);
-    showToast('Account created!', 'success');
+    showToast('Account created! Welcome!', 'success');
     navigate('/');
   } catch (err) {
     errorEl.textContent = err.message;
     errorEl.classList.remove('hidden');
+    refreshCaptcha(); // Refresh on failure
   }
 }
 
@@ -887,7 +969,7 @@ function renderEntertainment() {
     ${createHero(null, 'Entertainment', 'Apple TV+, Apple Music, Apple Arcade, and more.', 'All the entertainment you love. All in one place.',
       `<a href="#" class="btn btn--primary btn--large">Try it free</a>
        <a href="#" class="btn btn--outline btn--large">Learn more</a>`,
-      `<div style="font-size:160px;opacity:0.15;">🎬</div>`, true)}
+      `<div style="font-size:160px;opacity:0.1;">🎬</div>`, false, true)}
   `;
 }
 
@@ -952,12 +1034,94 @@ function getCategoryIcon(slug) {
   return icons[slug] || '📦';
 }
 
+// ========== Dropdown menu controller (JS-based, no CSS hover bugs) ==========
+function initDropdowns() {
+  // Get all nav items with dropdowns
+  const items = document.querySelectorAll('.nav__item');
+  if (items.length === 0) return;
+
+  // First, ensure ALL dropdowns are hidden via inline style (overrides everything)
+  items.forEach(item => {
+    const dd = item.querySelector('.nav__dropdown');
+    if (dd) dd.style.display = 'none';
+  });
+
+  let openItem = null;
+  let hideTimer = null;
+
+  function closeAll() {
+    items.forEach(item => {
+      const dd = item.querySelector('.nav__dropdown');
+      if (dd) dd.style.display = 'none';
+    });
+    openItem = null;
+  }
+
+  items.forEach(item => {
+    const dropdown = item.querySelector('.nav__dropdown');
+    if (!dropdown) return;
+
+    item.addEventListener('mouseenter', () => {
+      clearTimeout(hideTimer);
+      // Close previously open item
+      if (openItem && openItem !== item) {
+        const prevDD = openItem.querySelector('.nav__dropdown');
+        if (prevDD) prevDD.style.display = 'none';
+      }
+      dropdown.style.display = 'block';
+      openItem = item;
+    });
+
+    item.addEventListener('mouseleave', () => {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        dropdown.style.display = 'none';
+        if (openItem === item) openItem = null;
+      }, 150);
+    });
+
+    // Keep open when hovering dropdown itself
+    dropdown.addEventListener('mouseenter', () => {
+      clearTimeout(hideTimer);
+      dropdown.style.display = 'block';
+    });
+
+    dropdown.addEventListener('mouseleave', () => {
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        dropdown.style.display = 'none';
+        if (openItem === item) openItem = null;
+      }, 100);
+    });
+  });
+
+  // Click on a dropdown link closes it
+  document.addEventListener('click', (e) => {
+    if (e.target.closest('.nav__dropdown a')) {
+      // Let the link navigate, then close
+      setTimeout(closeAll, 50);
+    } else if (!e.target.closest('.nav__item')) {
+      closeAll();
+    }
+  });
+}
+
 // ========== Init ==========
 window.addEventListener('popstate', routePage);
 
-document.addEventListener('DOMContentLoaded', () => {
-  AppState.init();
+document.addEventListener('DOMContentLoaded', async () => {
+  await AppState.init();
   routePage();
+  initDropdowns();
+
+  // Logout button — use event listener (more reliable than inline onclick)
+  const logoutBtn = document.getElementById('btn-logout');
+  if (logoutBtn) {
+    logoutBtn.addEventListener('click', (e) => {
+      e.preventDefault();
+      AppState.logout();
+    });
+  }
 
   // Event delegation for Add to Cart buttons (handles dynamically created elements)
   document.addEventListener('click', (e) => {
@@ -980,6 +1144,7 @@ window.removeCartItem = removeCartItem;
 window.checkout = checkout;
 window.handleSignIn = handleSignIn;
 window.handleSignUp = handleSignUp;
+window.refreshCaptcha = refreshCaptcha;
 window.selectColor = selectColor;
 window.selectStorage = selectStorage;
 window.toggleWishlist = toggleWishlist;

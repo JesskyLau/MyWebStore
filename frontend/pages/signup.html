@@ -5,28 +5,64 @@
   <nav class="nav"><div class="nav__inner"><a href="/" class="nav__logo">🍎</a><div class="nav__links"><a href="/pages/store.html">Store</a><a href="/pages/support.html">Support</a></div><div class="nav__actions"><a href="/pages/cart.html">🛒</a></div></div></nav>
 
   <div class="auth-page">
-    <div class="auth-card">
+    <div class="auth-card" style="max-width:500px">
       <h1 class="auth-card__title">Create Account</h1>
       <p class="auth-card__subtitle">Join MyWebStore today</p>
       <form id="signup-form">
-        <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" id="first" placeholder="John" required></div>
-        <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" id="last" placeholder="Doe" required></div>
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">
+          <div class="form-group"><label class="form-label">First Name</label><input type="text" class="form-input" id="first" placeholder="John" required></div>
+          <div class="form-group"><label class="form-label">Last Name</label><input type="text" class="form-input" id="last" placeholder="Doe" required></div>
+        </div>
+        <div class="form-group"><label class="form-label">Phone Number</label><input type="tel" class="form-input" id="phone" placeholder="+86 138-0000-0000" required></div>
         <div class="form-group"><label class="form-label">Email</label><input type="email" class="form-input" id="email" placeholder="your@email.com" required></div>
         <div class="form-group"><label class="form-label">Password</label><input type="password" class="form-input" id="password" placeholder="Min 6 characters" minlength="6" required></div>
+        <!-- CAPTCHA -->
+        <div class="form-group">
+          <label class="form-label">Verification Code</label>
+          <div style="display:flex;gap:12px;align-items:stretch">
+            <div id="captcha-box" style="flex-shrink:0;border-radius:8px;border:1px solid var(--color-border);overflow:hidden;cursor:pointer;height:50px" onclick="loadCaptcha()" title="Click to refresh">
+              <span style="display:flex;align-items:center;justify-content:center;height:100%;padding:0 12px;color:var(--color-text-tertiary);font-size:12px">Loading...</span>
+            </div>
+            <button type="button" onclick="loadCaptcha()" class="btn btn--ghost btn--small" style="white-space:nowrap;flex-shrink:0">Refresh ↻</button>
+          </div>
+          <input type="text" class="form-input mt-sm" id="captcha" placeholder="Enter the 4-character code" maxlength="4" style="text-transform:uppercase;letter-spacing:6px;font-size:20px;text-align:center;font-weight:700" required autocomplete="off">
+        </div>
         <div id="error" class="form-error hidden"></div>
         <button type="submit" class="btn btn--primary btn--large btn--full mt-md">Create Account</button>
       </form>
       <div class="auth-divider"><span>or</span></div>
-      <p class="auth-card__footer">Already have an account? <a href="/pages/signin.html">Sign in ›</a></p>
+      <p class="auth-card__footer">Already have an account? <a href="/pages/signin.html" style="font-weight:600">Sign in ›</a></p>
     </div>
   </div>
 
   <footer class="footer"><div class="footer__inner"><p style="text-align:center">Copyright &copy; 2024 MyWebStore.</p></div></footer>
   <script>
+    async function loadCaptcha() {
+      const box = document.getElementById('captcha-box');
+      box.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;height:100%;padding:0 12px;color:var(--color-text-tertiary);font-size:12px">Loading...</span>';
+      try {
+        const res = await fetch('/api/auth/captcha?' + Date.now());
+        const svg = await res.text();
+        box.innerHTML = svg;
+        const svgEl = box.querySelector('svg');
+        if (svgEl) { svgEl.setAttribute('width','100%'); svgEl.setAttribute('height','100%'); svgEl.style.display='block'; }
+      } catch(e) {
+        box.innerHTML = '<span style="display:flex;align-items:center;justify-content:center;height:100%;padding:0 8px;color:var(--color-error);font-size:11px">Failed</span>';
+      }
+    }
+
+    loadCaptcha();
+
     document.getElementById('signup-form').addEventListener('submit', async (e) => {
       e.preventDefault();
+      const captchaVal = document.getElementById('captcha').value.trim();
+      if (!captchaVal) {
+        document.getElementById('error').textContent = 'Please enter the verification code';
+        document.getElementById('error').classList.remove('hidden');
+        return;
+      }
       try {
-        const res = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firstName: document.getElementById('first').value, lastName: document.getElementById('last').value, email: document.getElementById('email').value, password: document.getElementById('password').value }) });
+        const res = await fetch('/api/auth/register', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ firstName: document.getElementById('first').value, lastName: document.getElementById('last').value, phone: document.getElementById('phone').value, email: document.getElementById('email').value, password: document.getElementById('password').value, captcha: captchaVal }) });
         const data = await res.json();
         if (!res.ok) throw new Error(data.error || (data.errors && data.errors[0].msg));
         localStorage.setItem('token', data.token);
@@ -35,6 +71,7 @@
       } catch (err) {
         document.getElementById('error').textContent = err.message;
         document.getElementById('error').classList.remove('hidden');
+        loadCaptcha();
       }
     });
   </script>

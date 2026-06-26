@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="dark">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin — MyWebStore</title>
+  <link rel="stylesheet" href="/css/style.css">
+  <style>
+    body { background: #000; }
+    .admin-login-page {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center; padding: 24px;
+    }
+    .admin-login-card {
+      background: #1c1c1e; border-radius: 20px; padding: 48px 40px; width: 100%; max-width: 420px;
+      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+    }
+    .admin-login-card h1 { color: #fff; font-size: 28px; text-align: center; margin-bottom: 4px; }
+    .admin-login-card .sub { color: #86868b; text-align: center; font-size: 15px; margin-bottom: 32px; }
+    .admin-login-card .form-label { color: #a1a1a6; }
+    .admin-login-card .form-input {
+      background: #2c2c2e; border-color: #3a3a3c; color: #fff; border-radius: 10px;
+    }
+    .admin-login-card .form-input:focus { border-color: #0071e3; box-shadow: 0 0 0 4px rgba(0,113,227,0.2); }
+    .back-link { text-align: center; margin-top: 20px; }
+    .back-link a { color: #86868b; font-size: 14px; }
+    .back-link a:hover { color: #fff; }
+  </style>
+</head>
+<body>
+  <div class="admin-login-page">
+    <div class="admin-login-card">
+      <h1>🛡️</h1>
+      <p class="sub">Administrator Access</p>
+      <form id="admin-form">
+        <div class="form-group">
+          <label class="form-label">Admin Email</label>
+          <input type="email" class="form-input" id="email" placeholder="admin@mywebstore.com" required autocomplete="off">
+        </div>
+        <div class="form-group">
+          <label class="form-label">Password</label>
+          <input type="password" class="form-input" id="password" placeholder="Enter admin password" required>
+        </div>
+        <div id="error" class="form-error hidden"></div>
+        <button type="submit" class="btn btn--primary btn--large btn--full mt-md">Sign In</button>
+      </form>
+      <div class="back-link">
+        <a href="/">← Back to store</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('admin-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const errorEl = document.getElementById('error');
+      errorEl.classList.add('hidden');
+
+      try {
+        const res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            email: document.getElementById('email').value,
+            password: document.getElementById('password').value
+          })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || 'Login failed');
+
+        // Must be admin
+        if (!data.user.isAdmin) {
+          throw new Error('Access denied. This login is for administrators only.');
+        }
+
+        localStorage.setItem('token', data.token);
+        location.href = '/pages/admin.html';
+      } catch (err) {
+        errorEl.textContent = err.message;
+        errorEl.classList.remove('hidden');
+      }
+    });
+  </script>
+</body>
+</html>

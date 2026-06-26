@@ -126,6 +126,53 @@ process.on('exit', closeDatabase);
 process.on('SIGINT', () => { closeDatabase(); process.exit(); });
 process.on('SIGTERM', () => { closeDatabase(); process.exit(); });
 
+// ========== Table-based convenience wrappers ==========
+function query(table, filterFn) {
+  const rows = prepare(`SELECT * FROM ${table}`).all();
+  return rows.filter(filterFn);
+}
+
+function insert(table, data) {
+  const keys = Object.keys(data);
+  const values = keys.map(k => data[k]);
+  const placeholders = keys.map(() => '?').join(', ');
+  const columns = keys.join(', ');
+  const result = run(`INSERT INTO ${table} (${columns}) VALUES (${placeholders})`, ...values);
+  return { id: result.lastInsertRowid, ...data };
+}
+
+function findBy(table, field, value) {
+  return prepare(`SELECT * FROM ${table} WHERE ${field} = ?`).get(value) || null;
+}
+
+function findAllBy(table, field, value) {
+  return prepare(`SELECT * FROM ${table} WHERE ${field} = ?`).all(value);
+}
+
+function update(table, id, data) {
+  const keys = Object.keys(data);
+  const sets = keys.map(k => `${k} = ?`).join(', ');
+  const values = keys.map(k => data[k]);
+  run(`UPDATE ${table} SET ${sets} WHERE id = ?`, ...values, id);
+}
+
+function remove(table, id) {
+  run(`DELETE FROM ${table} WHERE id = ?`, id);
+}
+
+function removeAllBy(table, field, value) {
+  run(`DELETE FROM ${table} WHERE ${field} = ?`, value);
+}
+
+function count(table) {
+  const result = get(`SELECT COUNT(*) as cnt FROM ${table}`);
+  return result?.cnt || 0;
+}
+
+function getById(table, id) {
+  return prepare(`SELECT * FROM ${table} WHERE id = ?`).get(id) || null;
+}
+
 module.exports = {
   initDatabase,
   getDatabase,
@@ -134,6 +181,15 @@ module.exports = {
   all,
   get,
   run,
+  query,
+  insert,
+  findBy,
+  findAllBy,
+  update,
+  remove,
+  removeAllBy,
+  count,
+  getById,
   saveToDisk,
   closeDatabase,
   DB_PATH,

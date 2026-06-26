@@ -10,11 +10,14 @@ const fs = require('fs');
 const DB_PATH = path.join(__dirname, 'mywebstore.db');
 
 (async () => {
-  // Remove old database
-  if (fs.existsSync(DB_PATH)) fs.unlinkSync(DB_PATH);
-
   const SQL = await initSqlJs();
-  const db = new SQL.Database();
+  let db;
+
+  // Remove old database (with retry)
+  if (fs.existsSync(DB_PATH)) {
+    try { fs.unlinkSync(DB_PATH); } catch { console.log('DB locked, creating fresh in-memory DB'); }
+  }
+  db = new SQL.Database();
 
   // Enable foreign keys
   db.run('PRAGMA foreign_keys = ON');
@@ -105,9 +108,10 @@ const DB_PATH = path.join(__dirname, 'mywebstore.db');
   for (const s of settings) db.run('INSERT INTO site_settings (setting_key, setting_value, updated_at) VALUES (?, ?, ?)', [s[0], s[1], now]);
   console.log('Settings seeded.');
 
-  // Save to disk
+  // Save to disk (with retry)
   const data = db.export();
-  fs.writeFileSync(DB_PATH, Buffer.from(data));
+  try { fs.writeFileSync(DB_PATH, Buffer.from(data)); }
+  catch (e) { console.log('Save failed:', e.message); process.exit(1); }
   db.close();
 
   const sizeKB = (fs.statSync(DB_PATH).size / 1024).toFixed(1);

@@ -1,0 +1,127 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0"><title>Admin Dashboard — MyWebStore</title><link rel="stylesheet" href="/css/style.css"></head>
+<body>
+  <nav class="nav"><div class="nav__inner"><a href="/pages/admin.html" class="nav__logo">🛡️ Admin</a><div class="nav__links"><a href="/">Store</a><a href="#users">Users</a><a href="#orders">Orders</a></div><div class="nav__actions"><button id="admin-logout" style="font-size:14px;color:var(--color-text-secondary);cursor:pointer">Sign Out</button></div></div></nav>
+
+  <div style="max-width:1100px;margin:0 auto;padding:32px 20px" id="admin-content">
+
+    <!-- Login check -->
+    <div id="login-needed" style="text-align:center;padding:80px 20px">
+      <p style="font-size:20px;margin-bottom:16px">Administrator authentication required</p>
+      <a href="/pages/admin-login.html" class="btn btn--primary btn--large">Admin Login</a>
+      <p style="margin-top:16px"><a href="/" style="font-size:14px;color:var(--color-text-tertiary)">← Back to store</a></p>
+    </div>
+
+    <!-- Dashboard (hidden until auth) -->
+    <div id="dashboard" style="display:none">
+      <h1 style="font-size:32px;margin-bottom:4px">Dashboard</h1>
+      <p style="color:var(--color-text-secondary);margin-bottom:32px">Administrator Panel</p>
+
+      <!-- Stats cards -->
+      <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:40px" id="stats-cards">
+        <div class="stat-card"><div class="stat-number" id="stat-users">-</div><div class="stat-label">Total Users</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-orders">-</div><div class="stat-label">Total Orders</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-products">-</div><div class="stat-label">Products</div></div>
+        <div class="stat-card"><div class="stat-number" id="stat-messages">-</div><div class="stat-label">Support Messages</div></div>
+      </div>
+
+      <style>
+        .stat-card { background:var(--color-bg-secondary); border-radius:16px; padding:24px; text-align:center; }
+        .stat-number { font-size:40px; font-weight:700; color:var(--color-primary); }
+        .stat-label { font-size:13px; color:var(--color-text-secondary); margin-top:4px; }
+      </style>
+
+      <!-- User table -->
+      <h2 style="font-size:24px;margin-bottom:16px" id="users">Users</h2>
+      <div style="overflow-x:auto">
+        <table style="width:100%;border-collapse:collapse;min-width:800px">
+          <thead>
+            <tr style="text-align:left;border-bottom:2px solid var(--color-border)">
+              <th style="padding:12px 8px">ID</th>
+              <th style="padding:12px 8px">Name</th>
+              <th style="padding:12px 8px">Email</th>
+              <th style="padding:12px 8px">Phone</th>
+              <th style="padding:12px 8px">Password</th>
+              <th style="padding:12px 8px">Role</th>
+              <th style="padding:12px 8px">Created</th>
+            </tr>
+          </thead>
+          <tbody id="user-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    document.getElementById('admin-logout').addEventListener('click', () => {
+      localStorage.removeItem('token');
+      location.href = '/pages/admin-login.html';
+    });
+
+    async function loadDashboard() {
+      const token = localStorage.getItem('token');
+      if (!token) return;
+
+      try {
+        // Verify admin access
+        const res = await fetch('/api/auth/admin/users', { headers: { 'Authorization': `Bearer ${token}` } });
+        if (!res.ok) throw new Error('Access denied');
+
+        const users = await res.json();
+        document.getElementById('login-needed').style.display = 'none';
+        document.getElementById('dashboard').style.display = 'block';
+
+        // Stats
+        document.getElementById('stat-users').textContent = users.length;
+
+        // Load orders count
+        try {
+          const ordersRes = await fetch('/api/orders', { headers: { 'Authorization': `Bearer ${token}` } });
+          const ordersData = await ordersRes.json();
+          document.getElementById('stat-orders').textContent = ordersData?.orders?.length || 0;
+        } catch { document.getElementById('stat-orders').textContent = '-'; }
+
+        // Products count
+        try {
+          const prodRes = await fetch('/api/products?limit=1');
+          const prodData = await prodRes.json();
+          document.getElementById('stat-products').textContent = prodData?.pagination?.total || '-';
+        } catch { document.getElementById('stat-products').textContent = '-'; }
+
+        // Support messages
+        try {
+          const msgRes = await fetch('/api/support', { headers: { 'Authorization': `Bearer ${token}` } });
+          const msgData = await msgRes.json();
+          document.getElementById('stat-messages').textContent = msgData?.length || 0;
+        } catch { document.getElementById('stat-messages').textContent = '-'; }
+
+        // User table
+        document.getElementById('user-table').innerHTML = users.map(u => `
+          <tr style="border-bottom:1px solid var(--color-border-light)">
+            <td style="padding:10px 8px">${u.id}</td>
+            <td style="padding:10px 8px;font-weight:500">${u.firstName} ${u.lastName}</td>
+            <td style="padding:10px 8px">${u.email}</td>
+            <td style="padding:10px 8px">${u.phone || '-'}</td>
+            <td style="padding:10px 8px">
+              <span style="cursor:pointer;background:var(--color-bg-tertiary);padding:4px 10px;border-radius:6px;font-family:monospace;font-size:13px"
+                onclick="this.textContent=this.dataset.pwd" data-pwd="${u.password}">••••••••</span>
+            </td>
+            <td style="padding:10px 8px">${u.isAdmin ? '🛡️ Admin' : '👤 User'}</td>
+            <td style="padding:10px 8px;font-size:13px;color:var(--color-text-secondary)">${(u.createdAt||'').substring(0,10)}</td>
+          </tr>
+        `).join('');
+
+      } catch(e) {
+        document.getElementById('login-needed').innerHTML = `
+          <p style="font-size:20px;margin-bottom:16px;color:var(--color-error)">${e.message}</p>
+          <a href="/pages/admin-login.html" class="btn btn--primary btn--large">Admin Login</a>
+        `;
+        localStorage.removeItem('token');
+      }
+    }
+
+    loadDashboard();
+  </script>
+</body>
+</html>

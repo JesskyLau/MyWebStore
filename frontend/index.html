@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta name="description" content="MyWebStore — Your premium technology store. Discover the latest iPhone, Mac, iPad, Apple Watch, and more.">
   <title>MyWebStore</title>
-  <link rel="stylesheet" href="/css/style.css">
+  <link rel="stylesheet" href="/css/style.css?v=6">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>">
 </head>
 <body>
@@ -17,13 +17,89 @@
 
       <div class="nav__links" id="nav-links">
         <a href="/store" onclick="event.preventDefault();navigate('/store')">Store</a>
-        <a href="/mac" onclick="event.preventDefault();navigate('/mac')">Mac</a>
-        <a href="/ipad" onclick="event.preventDefault();navigate('/ipad')">iPad</a>
-        <a href="/iphone" onclick="event.preventDefault();navigate('/iphone')">iPhone</a>
-        <a href="/watch" onclick="event.preventDefault();navigate('/watch')">Watch</a>
-        <a href="/vision" onclick="event.preventDefault();navigate('/vision')">Vision</a>
-        <a href="/airpods" onclick="event.preventDefault();navigate('/airpods')">AirPods</a>
-        <a href="/tv-home" onclick="event.preventDefault();navigate('/tv-home')">TV &amp; Home</a>
+
+        <!-- Mac Dropdown -->
+        <div class="nav__item">
+          <a href="/mac" onclick="event.preventDefault();navigate('/mac')">Mac</a>
+          <div class="nav__dropdown">
+            <p class="nav__dropdown-title">Mac</p>
+            <a href="/product/macbook-air-15-m3" onclick="event.preventDefault();navigate('/product/macbook-air-15-m3')">MacBook Air 15" (M3)</a>
+            <a href="/product/macbook-pro-16-m3-pro" onclick="event.preventDefault();navigate('/product/macbook-pro-16-m3-pro')">MacBook Pro 16" (M3 Pro)</a>
+            <a href="/product/imac-24-m4" onclick="event.preventDefault();navigate('/product/imac-24-m4')">iMac 24" (M4)</a>
+            <hr class="nav__dropdown-divider">
+            <a href="/mac" onclick="event.preventDefault();navigate('/mac')">Shop all Mac ›</a>
+          </div>
+        </div>
+
+        <!-- iPad Dropdown -->
+        <div class="nav__item">
+          <a href="/ipad" onclick="event.preventDefault();navigate('/ipad')">iPad</a>
+          <div class="nav__dropdown">
+            <p class="nav__dropdown-title">iPad</p>
+            <a href="/product/ipad-pro-13-m4" onclick="event.preventDefault();navigate('/product/ipad-pro-13-m4')">iPad Pro 13" (M4)</a>
+            <hr class="nav__dropdown-divider">
+            <a href="/ipad" onclick="event.preventDefault();navigate('/ipad')">Shop all iPad ›</a>
+          </div>
+        </div>
+
+        <!-- iPhone Dropdown -->
+        <div class="nav__item">
+          <a href="/iphone" onclick="event.preventDefault();navigate('/iphone')">iPhone</a>
+          <div class="nav__dropdown">
+            <p class="nav__dropdown-title">iPhone</p>
+            <a href="/product/iphone-16-pro" onclick="event.preventDefault();navigate('/product/iphone-16-pro')">iPhone 16 Pro</a>
+            <a href="/product/iphone-16" onclick="event.preventDefault();navigate('/product/iphone-16')">iPhone 16</a>
+            <hr class="nav__dropdown-divider">
+            <a href="/iphone" onclick="event.preventDefault();navigate('/iphone')">Shop all iPhone ›</a>
+          </div>
+        </div>
+
+        <!-- Watch Dropdown -->
+        <div class="nav__item">
+          <a href="/watch" onclick="event.preventDefault();navigate('/watch')">Watch</a>
+          <div class="nav__dropdown">
+            <p class="nav__dropdown-title">Apple Watch</p>
+            <a href="/product/apple-watch-series-10" onclick="event.preventDefault();navigate('/product/apple-watch-series-10')">Series 10</a>
+            <hr class="nav__dropdown-divider">
+            <a href="/watch" onclick="event.preventDefault();navigate('/watch')">Shop all Watch ›</a>
+          </div>
+        </div>
+
+        <!-- Vision -->
+        <div class="nav__item">
+          <a href="/vision" onclick="event.preventDefault();navigate('/vision')">Vision</a>
+          <div class="nav__dropdown">
+            <p class="nav__dropdown-title">Vision</p>
+            <a href="/product/apple-vision-pro" onclick="event.preventDefault();navigate('/product/apple-vision-pro')">Apple Vision Pro</a>
+            <hr class="nav__dropdown-divider">
+            <a href="/vision" onclick="event.preventDefault();navigate('/vision')">Learn more ›</a>
+          </div>
+        </div>
+
+        <!-- AirPods Dropdown -->
+        <div class="nav__item">
+          <a href="/airpods" onclick="event.preventDefault();navigate('/airpods')">AirPods</a>
+          <div class="nav__dropdown">
+            <p class="nav__dropdown-title">AirPods</p>
+            <a href="/product/airpods-4-anc" onclick="event.preventDefault();navigate('/product/airpods-4-anc')">AirPods 4 (ANC)</a>
+            <a href="/product/airpods-max-usbc" onclick="event.preventDefault();navigate('/product/airpods-max-usbc')">AirPods Max</a>
+            <hr class="nav__dropdown-divider">
+            <a href="/airpods" onclick="event.preventDefault();navigate('/airpods')">Shop all AirPods ›</a>
+          </div>
+        </div>
+
+        <!-- TV & Home Dropdown -->
+        <div class="nav__item">
+          <a href="/tv-home" onclick="event.preventDefault();navigate('/tv-home')">TV &amp; Home</a>
+          <div class="nav__dropdown">
+            <p class="nav__dropdown-title">TV & Home</p>
+            <a href="/product/apple-tv-4k-128" onclick="event.preventDefault();navigate('/product/apple-tv-4k-128')">Apple TV 4K</a>
+            <a href="/product/homepod-2nd-gen" onclick="event.preventDefault();navigate('/product/homepod-2nd-gen')">HomePod</a>
+            <hr class="nav__dropdown-divider">
+            <a href="/tv-home" onclick="event.preventDefault();navigate('/tv-home')">Shop all ›</a>
+          </div>
+        </div>
+
         <a href="/entertainment" onclick="event.preventDefault();navigate('/entertainment')">Entertainment</a>
         <a href="/accessories" onclick="event.preventDefault();navigate('/accessories')">Accessories</a>
         <a href="/support" onclick="event.preventDefault();navigate('/support')">Support</a>
@@ -43,9 +119,9 @@
         </span>
 
         <!-- Auth: logged in -->
-        <span id="nav-user-menu" class="hidden" style="display:flex;align-items:center;gap:8px">
+        <span id="nav-user-menu" style="display:none;align-items:center;gap:8px">
           <span id="user-name" style="font-size:14px;font-weight:500"></span>
-          <button onclick="AppState.logout()" title="Sign Out" style="font-size:14px;color:var(--color-text-secondary)">Sign Out</button>
+          <button id="btn-logout" title="Sign Out" style="font-size:14px;color:var(--color-text-secondary);cursor:pointer">Sign Out</button>
         </span>
 
         <!-- Mobile menu toggle -->
@@ -173,7 +249,10 @@
   </footer>
 
   <!-- ====== Scripts ====== -->
-  <script src="/js/app.js"></script>
+  <script src="/js/particles.js?v=5"></script>
+  <script src="/js/chat-e2e.js?v=4"></script>
+<script src="/js/chat.js?v=8"></script>
+<script src="/js/app.js?v=8"></script>
   <script>
     // Mobile menu toggle
     function toggleMobileMenu() {
